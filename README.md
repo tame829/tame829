@@ -101,8 +101,8 @@ I'm Tamirat, a computer science and engineering student at ASTU in Ethiopia. I b
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/activity-dark.svg" />
-  <img src="assets/activity-light.svg" width="100%" alt="My GitHub contributions: a 3D skyline of the last 26 weeks with one block per day, and the total for the last 12 months." />
+  <img src="assets/activity-light.svg" width="100%" alt="My GitHub contributions: a snake crossing the last 12 months, one square per day, with the total." />
 </picture>
 </p>
 
-<sub>One block per day for the last 26 weeks. Updates automatically from GitHub.</sub>
+<sub>One square per day for the last 12 months. Updates automatically from GitHub.</sub>
