@@ -904,7 +904,7 @@
 {
 "id": "vitest",
 "label": "Vitest",
-"group": "Testing and delivery",
+"group": "Testing, delivery",
 "deps": [
 "vitest"
 ],
@@ -916,7 +916,7 @@
 {
 "id": "jest",
 "label": "Jest",
-"group": "Testing and delivery",
+"group": "Testing, delivery",
 "deps": [
 "jest"
 ],
@@ -928,7 +928,7 @@
 {
 "id": "playwright",
 "label": "Playwright",
-"group": "Testing and delivery",
+"group": "Testing, delivery",
 "deps": [
 "playwright",
 "@playwright/test"
@@ -941,7 +941,7 @@
 {
 "id": "cypress",
 "label": "Cypress",
-"group": "Testing and delivery",
+"group": "Testing, delivery",
 "deps": [
 "cypress"
 ],
@@ -953,7 +953,7 @@
 {
 "id": "pytest",
 "label": "pytest",
-"group": "Testing and delivery",
+"group": "Testing, delivery",
 "deps": [
 "pytest"
 ],
@@ -965,7 +965,7 @@
 {
 "id": "eslint",
 "label": "ESLint",
-"group": "Testing and delivery",
+"group": "Testing, delivery",
 "deps": [
 "eslint"
 ],
@@ -977,7 +977,7 @@
 {
 "id": "sentry",
 "label": "Sentry",
-"group": "Testing and delivery",
+"group": "Testing, delivery",
 "deps": [
 "@sentry/react",
 "@sentry/node",
@@ -991,7 +991,7 @@
 {
 "id": "docker",
 "label": "Docker",
-"group": "Testing and delivery",
+"group": "Testing, delivery",
 "deps": [],
 "files": "(^|/)(Dockerfile|(docker-)?compose[^/]*\\.ya?ml)$",
 "langs": [],
@@ -1001,7 +1001,7 @@
 {
 "id": "actions",
 "label": "GitHub Actions",
-"group": "Testing and delivery",
+"group": "Testing, delivery",
 "deps": [],
 "files": "^\\.github/workflows/",
 "langs": [],
@@ -1011,7 +1011,7 @@
 {
 "id": "vercel",
 "label": "Vercel",
-"group": "Testing and delivery",
+"group": "Testing, delivery",
 "deps": [],
 "files": "(^|/)vercel\\.json$",
 "langs": [],
@@ -1021,7 +1021,7 @@
 {
 "id": "netlify",
 "label": "Netlify",
-"group": "Testing and delivery",
+"group": "Testing, delivery",
 "deps": [],
 "files": "(^|/)netlify\\.toml$",
 "langs": [],
@@ -1031,7 +1031,7 @@
 {
 "id": "caddy",
 "label": "Caddy",
-"group": "Testing and delivery",
+"group": "Testing, delivery",
 "deps": [],
 "files": "(^|/)Caddyfile$",
 "langs": [],
@@ -1041,7 +1041,7 @@
 {
 "id": "nginx",
 "label": "NGINX",
-"group": "Testing and delivery",
+"group": "Testing, delivery",
 "deps": [],
 "files": "(^|/)nginx[^/]*\\.conf$",
 "langs": [],
@@ -1051,7 +1051,7 @@
 {
 "id": "kubernetes",
 "label": "Kubernetes",
-"group": "Testing and delivery",
+"group": "Testing, delivery",
 "deps": [],
 "files": "(^|/)(k8s|helm)/",
 "langs": [],
@@ -1061,7 +1061,7 @@
 {
 "id": "terraform",
 "label": "Terraform",
-"group": "Testing and delivery",
+"group": "Testing, delivery",
 "deps": [],
 "files": "\\.tf$",
 "langs": [],
@@ -1071,7 +1071,7 @@
 {
 "id": "turbo",
 "label": "Turborepo",
-"group": "Testing and delivery",
+"group": "Testing, delivery",
 "deps": [
 "turbo"
 ],
@@ -1083,7 +1083,7 @@
 {
 "id": "pnpm",
 "label": "pnpm",
-"group": "Testing and delivery",
+"group": "Testing, delivery",
 "deps": [],
 "files": "(^|/)pnpm-lock\\.yaml$",
 "langs": [],
@@ -1093,7 +1093,7 @@
 {
 "id": "git",
 "label": "Git",
-"group": "Testing and delivery",
+"group": "Testing, delivery",
 "deps": [],
 "files": "",
 "langs": [
