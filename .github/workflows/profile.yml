@@ -1,8 +1,11 @@
 name: Update profile
 
 on:
+  push:
+    branches: [main]
   schedule:
-    - cron: "23 */2 * * *" # every 2 hours
+    - cron: "7,22,37,52 * * * *" # contributions, every 15 minutes
+    - cron: "41 3 * * *" # toolkit, once a day
   workflow_dispatch:
 
 permissions:
@@ -14,6 +17,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       PROFILE_TOKEN: ${{ secrets.PROFILE_TOKEN }} # lets the toolkit see private repositories
@@ -22,14 +26,15 @@ jobs:
       - name: Contributions
         run: node scripts/activity.mjs
       - name: Toolkit
-        if: always()
+        if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || github.event.schedule == '41 3 * * *') }}
         run: node scripts/toolkit.mjs
       - name: Commit if changed
-        if: always()
+        if: ${{ !cancelled() }}
         run: |
           git add -A
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Update profile"
+          git pull --rebase origin main
           git push

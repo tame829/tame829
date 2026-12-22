@@ -13,15 +13,13 @@ I'm Tamirat, a computer science and engineering student at ASTU in Ethiopia. I b
 ### Work
 
 <p align="center">
-  <img src="assets/school.svg" width="410" alt="School ERP: students, attendance, grades, fees and report cards for a whole school. I built all of it, with portals for staff, parents and students. React, Supabase, TypeScript." />
-  <img src="assets/hospital.svg" width="410" alt="Hospital ERP: registration, cashier, lab, pharmacy and wards for hospitals in Ethiopia. I built inpatient care, clinical coding and the interface. NestJS, React, PostgreSQL." />
-  <img src="assets/restaurant.svg" width="410" alt="Restaurant system: orders, kitchen, delivery and staff in one place, plus a customer app. I built the customer app, Chapa payments, payroll and reports. React Native, NestJS, Socket.IO." />
-  <img src="assets/travel-guide.svg" width="410" alt="AI travel guide: answers questions about Ethiopia in four languages and plans the trip. I built the web front end, from chat to trip planner. Next.js, Gemini, PostgreSQL." />
-  <img src="assets/chewata.svg" width="410" alt="Chewata POS: point of sale for PlayStation houses that works with no internet. I built receipt checks, loyalty cards and admin security. React, TypeScript, IndexedDB." />
-  <img src="assets/timetable.svg" width="410" alt="Timetable app: plans school timetables without clashes, on the phone and offline. I built all of it: auto-scheduling, printing and backups. React Native, SQLite." />
+  <img src="assets/school.svg" width="49%" alt="School ERP: students, attendance, grades, fees and report cards for a whole school. I built all of it, with portals for staff, parents and students. React, Supabase, TypeScript." />
+  <img src="assets/hospital.svg" width="49%" alt="Hospital ERP: registration, cashier, lab, pharmacy and wards for hospitals in Ethiopia. I built inpatient care, clinical coding and the interface. NestJS, React, PostgreSQL." />
+  <img src="assets/chewata.svg" width="49%" alt="Chewata POS: point of sale for PlayStation houses that works with no internet. I built receipt checks, loyalty cards and admin security. React, TypeScript, IndexedDB." />
+  <img src="assets/travel-guide.svg" width="49%" alt="AI travel guide: answers questions about Ethiopia in four languages and plans the trip. I built the web front end, from chat to trip planner. Next.js, Gemini, PostgreSQL." />
 </p>
 
-<sub>School ERP and the timetable app are my own projects. The others are team projects, and Chewata POS is built with <a href="https://github.com/oli603">@oli603</a>. The code is private.</sub>
+<sub>School ERP is my own project. The others are team projects, and Chewata POS is built with <a href="https://github.com/oli603">@oli603</a>. The code is private.</sub>
 
 ### Tools
 
@@ -103,8 +101,8 @@ I'm Tamirat, a computer science and engineering student at ASTU in Ethiopia. I b
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/activity-dark.svg" />
-  <img src="assets/activity-light.svg" width="100%" alt="My GitHub contributions per month over the last 12 months and per day over the last 30 days." />
+  <img src="assets/activity-light.svg" width="100%" alt="My GitHub contributions: a 3D skyline of the last 26 weeks with one block per day, and the total for the last 12 months." />
 </picture>
 </p>
 
-<sub>Redrawn every 2 hours from live GitHub data.</sub>
+<sub>One block per day for the last 26 weeks. Updates automatically from GitHub.</sub>

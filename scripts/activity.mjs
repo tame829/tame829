@@ -1,74 +1,110 @@
 // Draws assets/activity-dark.svg and assets/activity-light.svg from GitHub's contribution calendar. No dependencies.
-// Runs every 2 hours from .github/workflows/profile.yml.
-import { writeFileSync } from "node:fs";
-import { text } from "./lib.mjs";
+// Runs from .github/workflows/profile.yml. Set CALENDAR_FILE to a JSON list of days to preview without the API.
+import { readFileSync, writeFileSync } from "node:fs";
+import { text, width } from "./lib.mjs";
 
 const LOGIN = "tame829";
-const PER_STITCH = 20; // one diamond = 20 contributions
+const WEEKS = 26; // weeks shown in the skyline
 const NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-const now = new Date();
-const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 11, 1));
-const query = `query($login:String!,$from:DateTime!,$to:DateTime!){user(login:$login){contributionsCollection(from:$from,to:$to){contributionCalendar{weeks{contributionDays{date contributionCount}}}}}}`;
-const res = await fetch("https://api.github.com/graphql", {
-  method: "POST",
-  headers: { authorization: `bearer ${process.env.PROFILE_TOKEN || process.env.GITHUB_TOKEN}`, "user-agent": LOGIN },
-  body: JSON.stringify({ query, variables: { login: LOGIN, from: start.toISOString(), to: now.toISOString() } }),
-});
-const json = await res.json();
-if (!res.ok || json.errors || !json.data?.user) throw new Error(`GitHub API error ${res.status}`);
-const days = json.data.user.contributionsCollection.contributionCalendar.weeks.flatMap((w) => w.contributionDays);
-
-const sums = new Map();
-for (let i = 0; i < 12; i++) sums.set(new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + i, 1)).toISOString().slice(0, 7), 0);
-for (const d of days) {
-  const key = d.date.slice(0, 7);
-  if (sums.has(key)) sums.set(key, sums.get(key) + d.contributionCount);
+async function calendar() {
+  if (process.env.CALENDAR_FILE) return JSON.parse(readFileSync(process.env.CALENDAR_FILE, "utf8"));
+  // No dates in the query: GitHub then uses the same 12 months as the count on the profile page.
+  const query = `query($login:String!){user(login:$login){contributionsCollection{contributionCalendar{weeks{contributionDays{date contributionCount}}}}}}`;
+  const res = await fetch("https://api.github.com/graphql", {
+    method: "POST",
+    headers: { authorization: `bearer ${process.env.PROFILE_TOKEN || process.env.GITHUB_TOKEN}`, "user-agent": LOGIN },
+    body: JSON.stringify({ query, variables: { login: LOGIN } }),
+  });
+  const json = await res.json();
+  if (!res.ok || json.errors || !json.data?.user) throw new Error(`GitHub API error ${res.status}`);
+  return json.data.user.contributionsCollection.contributionCalendar.weeks.flatMap((w) => w.contributionDays);
 }
-const data = [...sums];
-const total = data.reduce((n, [, v]) => n + v, 0);
-const best = Math.max(...data.map(([, v]) => v));
-const last30 = days.slice(-30).map((d) => d.contributionCount);
 
-const diamond = (x, y, rx, ry, fill, extra = "") =>
-  `<path${extra} fill="${fill}" d="M${x} ${(y - ry).toFixed(1)}l${rx} ${ry.toFixed(1)}l${-rx} ${ry.toFixed(1)}l${-rx} ${(-ry).toFixed(1)}z"/>`;
+const days = (await calendar()).map((d) => ({ date: d.date, n: d.contributionCount, dow: new Date(`${d.date}T00:00:00Z`).getUTCDay() }));
+const total = days.reduce((s, d) => s + d.n, 0);
+const month = days.at(-1).date.slice(0, 7);
+const thisMonth = days.filter((d) => d.date.startsWith(month)).reduce((s, d) => s + d.n, 0);
+const bestDay = Math.max(...days.map((d) => d.n));
+let streak = 0;
+// A day that has only just started doesn't break the streak.
+for (let i = days.length - 1 - (days.at(-1).n ? 0 : 1); i >= 0 && days[i].n; i--) streak++;
+
+const weeks = [];
+for (const d of days) {
+  if (!weeks.length || d.dow === 0) weeks.push([]);
+  weeks.at(-1).push(d);
+}
+const shown = weeks.slice(-WEEKS);
+const peak = Math.max(1, ...shown.flat().map((d) => d.n));
+
+// Isometric grid: weeks run down to the right, days of the week run down to the left
+const A = 30, B = 13.5, GAP = 0.88, TALL = 118;
+const OX = 45 + 7 * A, OY = 138;
+const at = (w, d) => [OX + (w - d) * A, OY + (w + d) * B];
+const LEVELS = [ // top, left, right
+  ["#FF4B86", "#B3245A", "#D9336F"],
+  ["#FF6F5B", "#B83F35", "#DE5546"],
+  ["#FF9A45", "#BA6322", "#E07F32"],
+  ["#FFD05C", "#BD8D26", "#E3AE40"],
+];
+const f = (n) => +n.toFixed(1);
+const poly = (pts, fill, extra = "") => `<path${extra} fill="${fill}" d="M${pts.map(([x, y]) => `${f(x)} ${f(y)}`).join("L")}z"/>`;
 
 const themes = {
-  dark: { bg: "#0C0F1D", glow: "#1A2145", ink: "#F6F7FF", soft: "#A9B0D0", line: "#262C4A" },
-  light: { bg: "#E9EBF5", glow: "#FFFFFF", ink: "#171A2E", soft: "#565D7E", line: "#CBD0E3" },
+  dark: { bg: "#0C0F1D", glow: "#1F1A45", ink: "#F6F7FF", soft: "#A9B0D0", tile: ["#20264A", "#141934", "#1A1F3E"], num: "#FFB02E" },
+  light: { bg: "#E9EBF5", glow: "#FFFFFF", ink: "#171A2E", soft: "#565D7E", tile: ["#D3D8EA", "#B4BBD6", "#C2C9E0"], num: "#E8344F" },
 };
+const W = 1080, H = 610;
+
 for (const [theme, C] of Object.entries(themes)) {
-let body = `<clipPath id="c"><rect width="1080" height="530" rx="18"/></clipPath><linearGradient id="a" gradientUnits="userSpaceOnUse" x1="0" y1="230" x2="0" y2="462"><stop stop-color="#FFC24B"/><stop offset=".5" stop-color="#FF7A45"/><stop offset="1" stop-color="#FF3D7F"/></linearGradient><radialGradient id="g" cx=".85" cy=".9" r=".8"><stop stop-color="${C.glow}"/><stop offset="1" stop-color="${C.bg}"/></radialGradient><g clip-path="url(#c)"><rect width="1080" height="530" fill="url(#g)"/>`;
-body += text(total.toLocaleString("en-US"), 50, 104, 84, "b", "#FF6A4D");
-body += text("contributions in 12 months", 50, 148, 30, "r", C.soft);
+  let body = `<defs><radialGradient id="g" cx=".55" cy=".6" r=".75"><stop stop-color="${C.glow}"/><stop offset="1" stop-color="${C.bg}"/></radialGradient></defs><rect width="${W}" height="${H}" rx="18" fill="url(#g)"/>`;
 
-// Pulse line: the last 30 days, with a spark that keeps travelling along it
-const max30 = Math.max(1, ...last30);
-const pts = last30.map((v, i) => `${(560 + i * (470 / 29)).toFixed(1)} ${(112 - Math.sqrt(v / max30) * 66).toFixed(1)}`);
-const line = `M${pts.join("L")}`;
-body += `<path d="${line}" fill="none" stroke="${C.line}" stroke-width="5" stroke-linejoin="round"/>`;
-body += `<path class="s" pathLength="100" d="${line}" fill="none" stroke="#FF7A45" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`;
-body += text(`Last 30 days: ${last30.reduce((a, b) => a + b, 0).toLocaleString("en-US")}`, 1030, 148, 27, "r", C.soft, "end");
-
-// Woven columns: stitches drop in one by one, then a wave of light keeps climbing them
-const base = 462;
-const tallest = Math.max(1, Math.ceil(best / PER_STITCH));
-const step = Math.min(15, 225 / tallest);
-data.forEach(([key, value], i) => {
-  const x = 78 + i * 84;
-  const n = Math.ceil(value / PER_STITCH);
-  body += `<path d="M${x - 30} ${base}h60" stroke="${C.line}" stroke-width="3"/>`;
-  for (let j = 0; j < n; j++) {
-    const drop = (i * 0.07 + j * 0.06).toFixed(2);
-    const wave = (2.2 + i * 0.12 + j * 0.09).toFixed(2);
-    body += `<g class="b" style="animation-delay:${drop}s">${diamond(x, base - 12 - j * step, 27, step * 0.62, "url(#a)", ` class="z" style="animation-delay:${wave}s"`)}</g>`;
+  // Skyline, drawn back to front
+  const cells = shown.flatMap((week, w) => week.map((d) => ({ ...d, w })));
+  const lastDate = days.at(-1).date;
+  cells.sort((a, b) => a.w + a.dow - (b.w + b.dow) || a.w - b.w);
+  for (const { w, dow, n, date } of cells) {
+    const [x, y] = at(w, dow);
+    const a = A * GAP, b = B * GAP;
+    const level = n ? Math.min(3, Math.floor(Math.sqrt(n / peak) * 4)) : -1;
+    const [top, left, right] = n ? LEVELS[level] : C.tile;
+    const h = n ? 10 + Math.sqrt(n / peak) * TALL : 4;
+    const cube =
+      poly([[x - a, y - h], [x, y + b - h], [x, y + b], [x - a, y]], left) +
+      poly([[x + a, y - h], [x, y + b - h], [x, y + b], [x + a, y]], right) +
+      poly([[x, y - b - h], [x + a, y - h], [x, y + b - h], [x - a, y - h]], top, n ? ` class="t" style="animation-delay:${f(1.6 + (w + dow) * 0.09)}s"` : "");
+    body += n ? `<g class="c" style="animation-delay:${(0.1 + w * 0.035 + dow * 0.03).toFixed(2)}s">${cube}</g>` : cube;
+    if (date === lastDate) {
+      body += poly([[x, y - b - h], [x + a, y - h], [x, y + b - h], [x - a, y - h]], "none", ` class="now" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"`);
+    }
   }
-  if (value) body += text(String(value), x, +(base - 27 - (n - 1) * step).toFixed(1), 25, "b", C.ink, "middle");
-  body += text(NAMES[+key.slice(5) - 1], x, 498, 26, "r", C.soft, "middle");
-});
-body += `</g>`;
-const style = `<style>.b{animation:u .55s cubic-bezier(.2,.8,.3,1.2) both}@keyframes u{from{transform:translateY(-120px);opacity:.1}}.z{animation:z 3.6s infinite}@keyframes z{0%,30%,100%{opacity:1}12%{opacity:.35}}.s{stroke-dasharray:14 86;animation:s 3.4s linear infinite}@keyframes s{from{stroke-dashoffset:14}to{stroke-dashoffset:-100}}@media(prefers-reduced-motion:reduce){*{animation:none!important}.s{stroke-dasharray:none}}</style>`;
-writeFileSync(new URL(`../assets/activity-${theme}.svg`, import.meta.url),
-  `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="530" viewBox="0 0 1080 530" role="img"><title>${total} contributions in 12 months</title>${style}${body}</svg>\n`);
+
+  // Month names along the front edge
+  let last = "";
+  shown.forEach((week, w) => {
+    const m = week[0].date.slice(0, 7);
+    if (m === last) return;
+    const first = !last;
+    last = m;
+    if (first && shown[2]?.[0].date.slice(0, 7) !== m) return; // too little of that month to label
+    const [x, y] = at(w, 7);
+    body += text(NAMES[+m.slice(5) - 1], f(x - 8), f(y + 16), 23, "r", C.soft, "middle");
+  });
+
+  // Numbers in the two empty corners
+  body += text(total.toLocaleString("en-US"), 1030, 108, 92, "b", C.num, "end");
+  body += text("contributions in 12 months", 1030, 150, 28, "r", C.soft, "end");
+  const stats = [[thisMonth, "this month"], [bestDay, "best day"], [streak, streak === 1 ? "day in a row" : "days in a row"]];
+  let x = 50;
+  for (const [n, label] of stats) {
+    const s = n.toLocaleString("en-US");
+    body += text(s, x, 536, 46, "b", C.ink) + text(label, x, 570, 24, "r", C.soft);
+    x += Math.max(width(s, 46, "b"), width(label, 24, "r")) + 38;
+  }
+
+  const style = `<style>.c{animation:c .6s cubic-bezier(.2,.8,.3,1.25) both}@keyframes c{from{transform:translateY(-70px);opacity:0}}.t{animation:t 5s infinite}@keyframes t{0%,16%,100%{filter:none}8%{filter:brightness(1.45)}}.now{animation:n 1.8s ease-in-out infinite}@keyframes n{50%{opacity:.15}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>`;
+  writeFileSync(new URL(`../assets/activity-${theme}.svg`, import.meta.url),
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img"><title>${total} contributions in 12 months</title>${style}${body}</svg>\n`);
 }
 console.log(`Activity: ${total} contributions`);
