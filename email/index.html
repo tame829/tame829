@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Email Tamirat</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:16px;padding:24px;text-align:center;background:#0A3533;color:#F2F7F1;font:18px/1.5 system-ui,sans-serif}h1{margin:0;font-size:32px;line-height:1.2}p{margin:0}a{display:inline-block;margin:4px;padding:12px 20px;border-radius:10px;background:#FFB92E;color:#072826;font-weight:700;text-decoration:none}a:focus-visible{outline:3px solid #93DFDA;outline-offset:3px}</style>
+<h1>Email Tamirat</h1>
+<p id="m">Opening...</p>
+<div id="b" hidden><a id="app">Open mail app</a><a id="web">Open Gmail</a></div>
+<noscript>Please turn on JavaScript to continue.</noscript>
+<script>
+const v = "bW9jLmxpYW1nQGFqb2J0YXJpbWF0";
+const to = v && [...atob(v)].reverse().join("");
+const m = document.getElementById("m");
+const mail = `mailto:${to}`;
+document.getElementById("app").href = mail;
+document.getElementById("web").href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}`;
+document.getElementById("b").hidden = false;
+m.textContent = "If your mail app didn't open, choose one:";
+addEventListener("load", () => setTimeout(() => { location.href = mail; }, 300));
+</script>
+</html>

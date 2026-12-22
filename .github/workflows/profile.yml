@@ -1,0 +1,35 @@
+name: Update profile
+
+on:
+  schedule:
+    - cron: "23 */2 * * *" # every 2 hours
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      PROFILE_TOKEN: ${{ secrets.PROFILE_TOKEN }} # lets the toolkit see private repositories
+    steps:
+      - uses: actions/checkout@v4
+      - name: Contributions
+        run: node scripts/activity.mjs
+      - name: Toolkit
+        if: always()
+        run: node scripts/toolkit.mjs
+      - name: Commit if changed
+        if: always()
+        run: |
+          git add -A
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update profile"
+          git push
