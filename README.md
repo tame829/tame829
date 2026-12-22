@@ -1,4 +1,4 @@
-<img src="assets/header.svg" width="100%" alt="Tamirat Boja, full-stack and mobile developer. Greetings in Amharic, Afaan Oromo, Arabic and English." />
+<img src="assets/header.svg" width="100%" alt="Tamirat Boja, full-stack and mobile developer. A spinning Ethiopian coffee pot with development tools in orbit around it." />
 
 <p align="center">
   <a href="https://tame829.github.io/tame829/email/"><img src="assets/email.svg" width="56" height="56" alt="Send me an email" /></a>

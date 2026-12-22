@@ -77,10 +77,9 @@ for (const repo of repos) {
 const tools = catalog.filter((t) => known.has(t.id));
 
 mkdirSync(new URL("assets/toolkit/", root), { recursive: true });
-const colours = { Languages: C.gold, Web: C.aqua, Mobile: C.coral, Backend: "#B9E38B", Data: C.gold, "Testing and delivery": C.aqua };
 tools.forEach((t, i) => {
   const w = Math.round(width(t.label, 21, "m") + 68);
-  const col = colours[t.group];
+  const col = t.color;
   const delay = ((i % 9) * 0.35).toFixed(2);
   const style = `<style>.i{animation:i 3.2s ${delay}s ease-in-out infinite;transform-origin:26px 24px}@keyframes i{0%,40%,100%{transform:none}12%{transform:translateY(-4px) rotate(-10deg) scale(1.12)}26%{transform:translateY(1px) rotate(6deg)}}.e{stroke-dasharray:16 84;animation:e 4s ${delay}s linear infinite}@keyframes e{to{stroke-dashoffset:-100}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>`;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="48" viewBox="0 0 ${w} 48" role="img"><title>${t.label}</title>${style}<rect x="1" y="1" width="${w - 2}" height="46" rx="11" fill="${C.bg}" stroke="${C.mid}" stroke-width="2"/><rect class="e" pathLength="100" x="1" y="1" width="${w - 2}" height="46" rx="11" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round"/><g class="i"><path transform="translate(14 12)" fill="${col}" d="${t.icon}"/></g>${text(t.label, 50, 31, 21, "m", C.ink)}</svg>\n`;
