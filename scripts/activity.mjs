@@ -70,13 +70,18 @@ for (const [theme, C] of Object.entries(themes)) {
     const level = n ? Math.min(3, Math.floor(Math.sqrt(n / peak) * 4)) : -1;
     const [top, left, right] = n ? LEVELS[level] : C.tile;
     const h = n ? 10 + Math.sqrt(n / peak) * TALL : 4;
-    const cube =
-      poly([[x - a, y - h], [x, y + b - h], [x, y + b], [x - a, y]], left) +
-      poly([[x + a, y - h], [x, y + b - h], [x, y + b], [x + a, y]], right) +
-      poly([[x, y - b - h], [x + a, y - h], [x, y + b - h], [x - a, y - h]], top, n ? ` class="t" style="animation-delay:${f(1.6 + (w + dow) * 0.09)}s"` : "");
-    body += n ? `<g class="c" style="animation-delay:${(0.1 + w * 0.035 + dow * 0.03).toFixed(2)}s">${cube}</g>` : cube;
+    const face = [[x, y - b - h], [x + a, y - h], [x, y + b - h], [x - a, y - h]];
+    if (!n) {
+      body += poly([[x - a, y - h], [x, y + b - h], [x, y + b], [x - a, y]], left) + poly([[x + a, y - h], [x, y + b - h], [x, y + b], [x + a, y]], right) + poly(face, top);
+    } else {
+      // The sides are skewed rectangles, so they can stretch up from the ground while the top rides on them
+      const slope = (b / a).toFixed(3);
+      const side = (dir, fill) => `<g transform="matrix(1 ${dir * slope} 0 1 ${f(x)} ${f(y + b)})"><rect class="s" x="${dir > 0 ? f(-a) : 0}" y="${f(-h)}" width="${f(a)}" height="${f(h)}" fill="${fill}"/></g>`;
+      body += `<g style="--h:${f(h)}px;--d:${(w * 0.13 + dow * 0.05).toFixed(2)}s">${side(1, left)}${side(-1, right)}${poly(face, top, ' class="t"')}</g>`;
+    }
     if (date === lastDate) {
-      body += poly([[x, y - b - h], [x + a, y - h], [x, y + b - h], [x - a, y - h]], "none", ` class="now" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"`);
+      const ring = poly(face, "none", ` class="now" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"`);
+      body += n ? `<g class="t" style="--h:${f(h)}px;--d:${(w * 0.13 + dow * 0.05).toFixed(2)}s">${ring}</g>` : ring;
     }
   }
 
@@ -103,7 +108,7 @@ for (const [theme, C] of Object.entries(themes)) {
     x += Math.max(width(s, 46, "b"), width(label, 24, "r")) + 38;
   }
 
-  const style = `<style>.c{animation:c .6s cubic-bezier(.2,.8,.3,1.25) both}@keyframes c{from{transform:translateY(-70px);opacity:0}}.t{animation:t 5s infinite}@keyframes t{0%,16%,100%{filter:none}8%{filter:brightness(1.45)}}.now{animation:n 1.8s ease-in-out infinite}@keyframes n{50%{opacity:.15}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>`;
+  const style = `<style>.s{animation:r .8s var(--d) cubic-bezier(.2,.8,.3,1.2) backwards,s 5s calc(var(--d) + 1.2s) ease-in-out infinite}.t{animation:q .8s var(--d) cubic-bezier(.2,.8,.3,1.2) backwards,t 5s calc(var(--d) + 1.2s) ease-in-out infinite}@keyframes r{from{transform:scaleY(0)}}@keyframes q{from{transform:translateY(var(--h))}}@keyframes s{0%{transform:scaleY(1)}9%{transform:scaleY(0.3)}19%{transform:scaleY(1.14)}26%{transform:scaleY(0.96)}32%{transform:scaleY(1)}100%{transform:scaleY(1)}}@keyframes t{0%{transform:translateY(calc(var(--h)*0));filter:brightness(1)}9%{transform:translateY(calc(var(--h)*0.7));filter:brightness(1)}19%{transform:translateY(calc(var(--h)*-0.14));filter:brightness(1.35)}26%{transform:translateY(calc(var(--h)*0.04));filter:brightness(1)}32%{transform:translateY(calc(var(--h)*0));filter:brightness(1)}100%{transform:translateY(calc(var(--h)*0));filter:brightness(1)}}.now{animation:n 1.4s ease-in-out infinite}@keyframes n{50%{opacity:.1}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>`;
   writeFileSync(new URL(`../assets/activity-${theme}.svg`, import.meta.url),
     `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img"><title>${total} contributions in 12 months</title>${style}${body}</svg>\n`);
 }
