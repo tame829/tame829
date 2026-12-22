@@ -2,7 +2,7 @@
 // Private repositories need the PROFILE_TOKEN secret. Only tool names are published:
 // repository names are never written to the README, to tools.json or to the public log.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { C } from "./lib.mjs";
+import { C, text, width } from "./lib.mjs";
 
 const LOGIN = "tame829";
 const root = new URL("../", import.meta.url);
@@ -78,17 +78,18 @@ const tools = catalog.filter((t) => known.has(t.id));
 
 mkdirSync(new URL("assets/toolkit/", root), { recursive: true });
 tools.forEach((t, i) => {
-  const delay = ((i % 10) * 0.3).toFixed(1);
-  const style = `<style>.i{animation:i 3s ${delay}s ease-in-out infinite;transform-origin:24px 24px}@keyframes i{0%,45%,100%{transform:none}15%{transform:translateY(-4px) scale(1.1)}30%{transform:translateY(1px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>`;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" role="img"><title>${t.label}</title>${style}<rect width="48" height="48" rx="12" fill="${C.bg}"/><g class="i"><path transform="translate(10 10) scale(1.167)" fill="${t.color}" d="${t.icon}"/></g></svg>\n`;
+  const w = Math.round(width(t.label, 21, "m") + 68);
+  const col = t.color;
+  const delay = ((i % 9) * 0.35).toFixed(2);
+  const style = `<style>.i{animation:i 3.2s ${delay}s ease-in-out infinite;transform-origin:26px 24px}@keyframes i{0%,40%,100%{transform:none}12%{transform:translateY(-4px) rotate(-10deg) scale(1.12)}26%{transform:translateY(1px) rotate(6deg)}}.e{stroke-dasharray:16 84;animation:e 4s ${delay}s linear infinite}@keyframes e{to{stroke-dashoffset:-100}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="48" viewBox="0 0 ${w} 48" role="img"><title>${t.label}</title>${style}<rect x="1" y="1" width="${w - 2}" height="46" rx="11" fill="${C.bg}" stroke="${C.mid}" stroke-width="2"/><rect class="e" pathLength="100" x="1" y="1" width="${w - 2}" height="46" rx="11" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round"/><g class="i"><path transform="translate(14 12)" fill="${col}" d="${t.icon}"/></g>${text(t.label, 50, 31, 21, "m", C.ink)}</svg>\n`;
   writeFileSync(new URL(`assets/toolkit/${t.id}.svg`, root), svg);
 });
 
-const rows = [...new Set(tools.map((t) => t.group))].map((g) =>
-  `| **${g}** | ${tools.filter((t) => t.group === g).map((t) => `<img src="assets/toolkit/${t.id}.svg" width="40" height="40" alt="${t.label}" title="${t.label}" />`).join(" ")} |`);
-const block = [rows[0], "| :--- | :--- |", ...rows.slice(1)].join("\n");
+const block = [...new Set(tools.map((t) => t.group))].map((g) =>
+  `**${g}**\n\n<p>\n${tools.filter((t) => t.group === g).map((t) => `  <img src="assets/toolkit/${t.id}.svg" height="38" alt="${t.label}" />`).join("\n")}\n</p>`).join("\n\n");
 const readme = read("README.md");
-const next = readme.replace(/<!-- toolkit:start -->[\s\S]*<!-- toolkit:end -->/, () => `<!-- toolkit:start -->\n\n${block}\n\n<!-- toolkit:end -->`);
+const next = readme.replace(/<!-- toolkit:start -->[\s\S]*<!-- toolkit:end -->/, () => `<!-- toolkit:start -->\n${block}\n<!-- toolkit:end -->`);
 if (!next.includes("toolkit:start")) throw new Error("Toolkit markers are missing from README.md");
 writeFileSync(new URL("README.md", root), next);
 writeFileSync(new URL("scripts/tools.json", root), JSON.stringify(tools.map((t) => t.id), null, 1) + "\n");
