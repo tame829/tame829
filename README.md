@@ -1,7 +1,7 @@
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg" />
-  <img src="assets/header-light.svg" width="100%" alt="Tamirat Boja, full-stack and mobile developer. A spinning Ethiopian coffee pot with development tools in orbit around it." />
+  <img src="assets/header-light.svg" width="100%" alt="Tamirat Boja, full-stack and mobile developer. A laptop typing code about me, with development tools in orbit around it." />
 </picture>
 </p>
 
