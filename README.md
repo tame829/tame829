@@ -1,7 +1,9 @@
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg" />
   <img src="assets/header-light.svg" width="100%" alt="Tamirat Boja, full-stack and mobile developer. A spinning Ethiopian coffee pot with development tools in orbit around it." />
 </picture>
+</p>
 
 I'm Tamirat, a computer science and engineering student at ASTU in Ethiopia. I build web and mobile systems for hospitals, restaurants and shops.
 
@@ -34,9 +36,11 @@ I'm Tamirat, a computer science and engineering student at ASTU in Ethiopia. I b
 
 ### Activity
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/activity-dark.svg" />
   <img src="assets/activity-light.svg" width="100%" alt="My GitHub contributions per month over the last 12 months and per day over the last 30 days." />
 </picture>
+</p>
 
 <sub>Redrawn every 2 hours from live GitHub data.</sub>
