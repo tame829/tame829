@@ -5,21 +5,23 @@
 </picture>
 </p>
 
-I'm Tamirat, a computer science and engineering student at ASTU in Ethiopia. I build web and mobile systems for hospitals, restaurants and shops.
+I'm Tamirat, a computer science and engineering student at ASTU in Ethiopia. I build web and mobile systems for schools, hospitals, restaurants and shops.
 
 <a href="https://tame829.github.io/tame829/telegram/"><img src="assets/telegram.svg" width="44" height="44" alt="Message me on Telegram" /></a>&nbsp;
 <a href="https://tame829.github.io/tame829/email/"><img src="assets/email.svg" width="44" height="44" alt="Send me an email" /></a>
 
 ### Work
 
-| Project | What it is | What I built |
-| :--- | :--- | :--- |
-| **Hospital ERP** | Registration, cashier, lab, pharmacy and wards for hospitals in Ethiopia | Inpatient care, clinical coding, interface |
-| **Restaurant system** | Orders, kitchen, delivery and staff in one place | Customer app, Chapa payments, payroll, reports |
-| **AI travel guide** | Answers questions about Ethiopia in four languages and plans the trip | Web front end |
-| **Chewata POS** | Point of sale for PlayStation houses that works with no internet | Receipt checks, loyalty cards, admin security |
+<p align="center">
+  <img src="assets/school.svg" width="410" alt="School ERP: students, attendance, grades, fees and report cards for a whole school. I built all of it, with portals for staff, parents and students. React, Supabase, TypeScript." />
+  <img src="assets/hospital.svg" width="410" alt="Hospital ERP: registration, cashier, lab, pharmacy and wards for hospitals in Ethiopia. I built inpatient care, clinical coding and the interface. NestJS, React, PostgreSQL." />
+  <img src="assets/restaurant.svg" width="410" alt="Restaurant system: orders, kitchen, delivery and staff in one place, plus a customer app. I built the customer app, Chapa payments, payroll and reports. React Native, NestJS, Socket.IO." />
+  <img src="assets/travel-guide.svg" width="410" alt="AI travel guide: answers questions about Ethiopia in four languages and plans the trip. I built the web front end, from chat to trip planner. Next.js, Gemini, PostgreSQL." />
+  <img src="assets/chewata.svg" width="410" alt="Chewata POS: point of sale for PlayStation houses that works with no internet. I built receipt checks, loyalty cards and admin security. React, TypeScript, IndexedDB." />
+  <img src="assets/timetable.svg" width="410" alt="Timetable app: plans school timetables without clashes, on the phone and offline. I built all of it: auto-scheduling, printing and backups. React Native, SQLite." />
+</p>
 
-<sub>Team projects in private repositories. Chewata POS is built with <a href="https://github.com/oli603">@oli603</a>.</sub>
+<sub>School ERP and the timetable app are my own projects. The others are team projects, and Chewata POS is built with <a href="https://github.com/oli603">@oli603</a>. The code is private.</sub>
 
 ### Tools
 
